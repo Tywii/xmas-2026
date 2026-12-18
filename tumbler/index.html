@@ -1,10 +1,44 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>A tumbler, your pick</title>
-<meta name="claude:search" content="A one-screen gift voucher page titled A tumbler, your pick. The recipient reads what the gift is and follows its links.">
+<meta name="claude:search" content="A one-screen gift voucher page for one Fellow tumbler. The recipient answers a question and submits a link to the tumbler they chose.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap" rel="stylesheet">
 <style>:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}*{box-sizing:inherit}
-html,body{height:100%;margin:0}body{background:#1f2a27;color:#f1f4f2;font:18px/1.6 'Figtree',sans-serif;display:grid;place-items:center;padding:24px}
+html,body{min-height:100%;margin:0}body{background:#1f2a27;color:#f1f4f2;font:18px/1.6 'Figtree',sans-serif;display:grid;place-items:center;padding:24px}
 main{max-width:24rem;width:100%;text-align:center}h1{font-size:2.6rem;line-height:1.15;margin:0 0 1rem}
-a{display:block;margin-top:14px;padding:13px;border-radius:8px;border:2px solid #a9d6c4;color:#f1f4f2;text-decoration:none}
-a.p{background:#a9d6c4;color:#1f2a27}.art{margin:0 auto 28px}</style></head><body><main><div class="art" style="width:90px;height:140px;background:#a9d6c4;border-radius:8px 8px 26px 26px;border-top:16px solid #f1f4f2"></div>
-<h1>One Fellow tumbler</h1><p>Good for one (1) Fellow tumbler only, in the bearer’s choice of style, size and colour. Not redeemable for cash.</p>
-<a class="p" href="https://fellowproducts.com/collections/drinkware">Browse the drinkware</a></main></body></html>
+.art{margin:0 auto 28px;width:90px;height:140px;background:#a9d6c4;border-radius:8px 8px 26px 26px;border-top:16px solid #f1f4f2}
+a.p,button{display:block;width:100%;margin-top:14px;padding:13px;border-radius:8px;border:2px solid #a9d6c4;background:#a9d6c4;color:#1f2a27;font:700 18px 'Figtree',sans-serif;text-decoration:none;cursor:pointer}
+form{margin-top:14px;text-align:left}[hidden]{display:none!important}.sq{margin:16px 0 0;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a9d6c4}label{display:block;margin-top:16px;font-size:16px}
+input{display:block;width:100%;margin-top:6px;padding:12px;border-radius:8px;border:2px solid #5c716a;background:#16201d;color:#f1f4f2;font:16px 'Figtree',sans-serif}
+input:focus{outline:none;border-color:#a9d6c4}svg.paw{width:1em;height:1em;vertical-align:-.12em;fill:#a9d6c4}
+#msg{min-height:1.6em;margin-top:14px;text-align:center}.hp{position:absolute;left:-9999px}</style></head><body><main>
+<div class="art"></div><h1>One Fellow tumbler</h1>
+<p>Good for one (1) Fellow tumbler only, in the bearer’s choice of style, size and colour. Not redeemable for cash.</p>
+<a class="p" href="https://fellowproducts.com/collections/drinkware">Browse the drinkware</a>
+<button type="button" id="start">Submit your choice</button>
+<form id="f" novalidate hidden>
+<section id="s1"><p class="sq">Security question:</p><label for="a" style="margin-top:4px">Name the world’s sweetest little ray of sunshine <svg class="paw" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="14" cy="28" rx="7" ry="9"/><ellipse cx="27" cy="16" rx="7" ry="10"/><ellipse cx="42" cy="16" rx="7" ry="10"/><ellipse cx="53" cy="29" rx="7" ry="9"/><path d="M32 30c-10 0-19 12-19 21 0 6 5 8 11 7 3-1 5-2 8-2s5 1 8 2c6 1 11-1 11-7 0-9-9-21-19-21z"/></svg></label>
+<input id="a" autocomplete="off" autocapitalize="off"><button type="button" id="go">Continue</button></section>
+<section id="s2" hidden><label for="l">Link to your chosen tumbler</label>
+<input id="l" type="url" inputmode="url" autocomplete="off" placeholder="https://fellowproducts.com/…">
+<input class="hp" id="h" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" id="b">Submit</button></section>
+<p id="msg" role="status"></p></form>
+</main>
+<script>
+var H="cfe730e46ecc2adc2adc7c1b22733310bbcfe972ce80e41ffab6c8f2629059de",msg=document.getElementById("msg"),f=document.getElementById("f"),ans="";
+function say(t){msg.textContent=t}
+async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+document.getElementById("start").onclick=function(){this.hidden=true;f.hidden=false;document.getElementById("a").focus()};
+async function check(){var a=document.getElementById("a").value;
+if(await sha(a.toLowerCase().replace(/\s+/g,""))!==H){say("Not quite. Try again!");return}
+ans=a;say("");document.getElementById("s1").hidden=true;document.getElementById("s2").hidden=false;document.getElementById("l").focus()}
+document.getElementById("go").onclick=check;
+document.getElementById("a").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();check()}});
+f.addEventListener("submit",async function(e){e.preventDefault();if(!ans){return}
+var l=document.getElementById("l").value.trim(),u;
+try{u=new URL(l)}catch(x){say("Please paste the full link to the tumbler.");return}
+if(!/(^|\.)fellowproducts\.com$/.test(u.hostname)){say("The link needs to be from fellowproducts.com.");return}
+var b=document.getElementById("b");b.disabled=true;say("Sending…");
+try{var d=new FormData();d.append("link",l);d.append("answer",ans);d.append("_gotcha",document.getElementById("h").value);d.append("_subject","Fellow tumbler voucher redeemed");
+var r=await fetch("https://formspree.io/f/xgaylavw",{method:"POST",body:d,headers:{Accept:"application/json"}});
+if(r.ok){document.getElementById("s2").hidden=true;say("Thank you, your request will be reviewed within 1-2 business days. A tracking link will be sent to your email.")}else{say("Something went wrong. Please try again.");b.disabled=false}}
+catch(x){say("Couldn’t send. Check your connection and try again.");b.disabled=false}});
+</script></body></html>
